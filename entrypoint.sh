@@ -1,13 +1,14 @@
 #!/bin/sh
 set -e
-mkdir -p /etc/xray
+mkdir -p /tmp/xray
 UUID="${UUID:-$(cat /proc/sys/kernel/random/uuid)}"
-cat > /etc/xray/config.json <<JSON
+PORT="${PORT:-8080}"
+cat > /tmp/xray/config.json <<JSON
 {
   "log": {"loglevel": "warning"},
   "inbounds": [
     {
-      "port": 8080,
+      "port": $PORT,
       "protocol": "vless",
       "settings": {
         "clients": [{"id": "$UUID"}],
@@ -19,4 +20,5 @@ cat > /etc/xray/config.json <<JSON
   "outbounds": [{"protocol": "freedom", "settings": {}}]
 }
 JSON
-exec /usr/local/bin/xray run -c /etc/xray/config.json
+echo "xray starting on port $PORT"
+exec /usr/local/bin/xray run -c /tmp/xray/config.json
